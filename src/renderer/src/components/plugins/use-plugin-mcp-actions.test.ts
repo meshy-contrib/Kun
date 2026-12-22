@@ -58,8 +58,11 @@ it('configures the curated X header before enabling the fixed read-only endpoint
   }
 })
 
-it('installs curated OAuth MCP servers with oauth enabled and runs interactive authorization', async () => {
-  const item = RECOMMENDED_ITEMS.find((entry) => entry.id === 'tripo')!
+it.each([
+  { id: 'tripo', url: 'https://msapi.tripo3d.ai/mcp', headers: {} },
+  { id: 'meshy', url: 'https://mcp.meshy.ai/mcp', headers: { 'User-Agent': 'Kun' } }
+])('installs the $id OAuth MCP server and runs interactive authorization', async ({ id, url, headers }) => {
+  const item = RECOMMENDED_ITEMS.find((entry) => entry.id === id)!
   const mcp: Pick<PluginMcpState, 'configText' | 'current' | 'write' | 'refreshOverlay'> = {
     configText: JSON.stringify({ servers: {} }),
     current: async () => mcp.configText,
@@ -73,7 +76,7 @@ it('installs curated OAuth MCP servers with oauth enabled and runs interactive a
     mcpOriginInfo: () => undefined
   }
   const notify = vi.fn()
-  const authorizeMcpOAuth = vi.fn(async () => ({ serverId: 'tripo', status: 'authorized' as const, authorized: true }))
+  const authorizeMcpOAuth = vi.fn(async () => ({ serverId: id, status: 'authorized' as const, authorized: true }))
   let actions!: ReturnType<typeof usePluginMcpActions>
   function Harness() {
     actions = usePluginMcpActions({
@@ -93,16 +96,17 @@ it('installs curated OAuth MCP servers with oauth enabled and runs interactive a
   const root = createRoot(document.createElement('div'))
   try {
     await act(async () => { root.render(createElement(Harness)) })
-    await act(async () => actions.startInstall(item, 'kun:mcp:tripo'))
-    expect(actions.oauthItem?.id).toBe('tripo')
+    await act(async () => actions.startInstall(item, `kun:mcp:${id}`))
+    expect(actions.oauthItem?.id).toBe(id)
     expect(mcp.write).not.toHaveBeenCalled()
 
     await act(async () => actions.confirmOauth(item))
     expect(JSON.parse(mcp.configText).servers).toMatchObject({
-      tripo: {
+      [id]: {
         enabled: true,
         transport: 'streamable-http',
-        url: 'https://msapi.tripo3d.ai/mcp',
+        url,
+        headers,
         oauth: { enabled: true },
         trustScope: 'user'
       }
@@ -114,7 +118,7 @@ it('installs curated OAuth MCP servers with oauth enabled and runs interactive a
     await act(async () => {
       addedToast.action.run()
     })
-    expect(authorizeMcpOAuth).toHaveBeenCalledWith('tripo')
+    expect(authorizeMcpOAuth).toHaveBeenCalledWith(id)
     expect(notify).toHaveBeenLastCalledWith({ tone: 'success', message: 'pluginsToastOAuthAuthorized' })
   } finally {
     await act(async () => { root.unmount() })

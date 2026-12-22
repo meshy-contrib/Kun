@@ -38,9 +38,24 @@ describe('PluginMarketplaceView MCP config helpers', () => {
       'vercel',
       'supabase',
       'tripo',
-      'tripo-studio-mcp'
+      'tripo-studio-mcp',
+      'meshy',
+      'meshy-mcp'
     ]))
     expect(recommendedMarketplaceItemIds()).not.toContain('google-workspace')
+  })
+
+  it('pairs the Meshy OAuth connector with its curated design skill', () => {
+    const connector = RECOMMENDED_ITEMS.find((item) => item.id === 'meshy')
+    const skill = RECOMMENDED_ITEMS.find((item) => item.id === 'meshy-mcp')
+
+    expect(connector).toMatchObject({
+      kind: 'mcp',
+      categories: ['design'],
+      oauth: { docsUrl: 'https://docs.meshy.ai/api/remote-mcp' },
+      supplyChain: { source: 'remote-mcp', permissions: ['network', 'secret'] }
+    })
+    expect(skill).toMatchObject({ kind: 'skill', categories: ['design'], curatedPackageId: 'meshy-mcp' })
   })
 
   it('ships GitHub as a system-managed remote MCP instead of the deprecated npm server', () => {
@@ -613,6 +628,7 @@ describe('URL validation guards', () => {
     expect(isAllowedDocsUrl('https://developers.google.com/workspace/guides/configure-mcp-servers')).toBe(true)
     expect(isAllowedDocsUrl('https://supabase.com/docs/guides/getting-started/mcp')).toBe(true)
     expect(isAllowedDocsUrl('https://studio.tripo3d.ai/mcp')).toBe(true)
+    expect(isAllowedDocsUrl('https://docs.meshy.ai/api/remote-mcp')).toBe(true)
     // Non-https schemes are rejected even on an allowlisted host.
     expect(isAllowedDocsUrl('http://vercel.com/docs')).toBe(false)
     expect(isAllowedDocsUrl('http://supabase.com/docs/guides/getting-started/mcp')).toBe(false)
@@ -620,6 +636,7 @@ describe('URL validation guards', () => {
     expect(isAllowedDocsUrl('https://evil.example.com/docs')).toBe(false)
     expect(isAllowedDocsUrl('https://vercel.com.evil.example.com/docs')).toBe(false)
     expect(isAllowedDocsUrl('https://studio.tripo3d.ai.evil.example.com/mcp')).toBe(false)
+    expect(isAllowedDocsUrl('https://docs.meshy.ai.evil.example.com/api/remote-mcp')).toBe(false)
     expect(isAllowedDocsUrl('javascript:alert(1)')).toBe(false)
     expect(isAllowedDocsUrl('')).toBe(false)
     expect(isAllowedDocsUrl(undefined)).toBe(false)

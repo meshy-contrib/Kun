@@ -7,6 +7,7 @@ import {
   EGO_BROWSER_CURATED_SKILL_PACKAGE,
   type CuratedSkillPackage
 } from './ego-browser-skill-package'
+import { MESHY_CURATED_SKILL_PACKAGE } from './meshy-skill-package'
 import { SUPABASE_CURATED_SKILL_PACKAGE } from './supabase-skill-package'
 import { TRIPO_STUDIO_CURATED_SKILL_PACKAGE } from './tripo-studio-skill-package'
 
@@ -14,6 +15,7 @@ const STAGING_DIR = '.kun-curated-staging'
 
 const CURATED_SKILL_PACKAGES = new Map<string, CuratedSkillPackage>([
   [EGO_BROWSER_CURATED_SKILL_PACKAGE.id, EGO_BROWSER_CURATED_SKILL_PACKAGE],
+  [MESHY_CURATED_SKILL_PACKAGE.id, MESHY_CURATED_SKILL_PACKAGE],
   [SUPABASE_CURATED_SKILL_PACKAGE.id, SUPABASE_CURATED_SKILL_PACKAGE],
   [TRIPO_STUDIO_CURATED_SKILL_PACKAGE.id, TRIPO_STUDIO_CURATED_SKILL_PACKAGE]
 ])

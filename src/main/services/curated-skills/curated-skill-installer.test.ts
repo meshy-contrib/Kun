@@ -195,6 +195,30 @@ describe('curated skill package installer', () => {
     }
   })
 
+  it('installs the Meshy companion skill and loads its workflow reference in SkillRuntime', async () => {
+    const skillsRoot = join(tempRoot, 'skills')
+    const installed = await installCuratedSkillPackage({ rootPath: skillsRoot, skillId: 'meshy-mcp' })
+
+    expect(installed.path).toBe(join(skillsRoot, 'meshy-mcp', 'SKILL.md'))
+    expect(await readFile(installed.path, 'utf8')).toContain('https://mcp.meshy.ai/mcp')
+
+    const runtime = await SkillRuntime.create({
+      enabled: true,
+      roots: [],
+      workspaceRoots: [],
+      globalRoots: [skillsRoot],
+      builtinRoots: [],
+      projectConfigEnabled: false,
+      disabledIds: [],
+      legacySkillMd: true
+    })
+    const turn = await runtime.resolveTurn({ prompt: 'Make a 3D robot with Meshy', workspace: tempRoot })
+    expect(turn.activeSkillIds).toContain('meshy-mcp')
+
+    const workflow = await runtime.loadSkillAsset('meshy-mcp', 'references/workflows.md', tempRoot)
+    expect(workflow).toMatchObject({ content: expect.stringContaining('Meshy Workflows') })
+  })
+
   it.skipIf(!canEnforcePosixReadOnly)('wraps permission errors cleanly when installing into a read-only skill directory', async () => {
     const readOnlyRoot = join(tempRoot, 'readonly-skills')
     await mkdir(readOnlyRoot, { recursive: true })

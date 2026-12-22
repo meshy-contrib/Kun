@@ -354,6 +354,40 @@ export const RECOMMENDED_ITEMS: MarketplaceItem[] = [
       })
   },
   {
+    id: 'meshy',
+    kind: 'mcp',
+    categories: ['design'],
+    titleKey: 'pluginMcpMeshyTitle',
+    descriptionKey: 'pluginMcpMeshyDesc',
+    group: 'recommended',
+    sourceLabel: 'OAuth',
+    statusTone: 'warning',
+    serverIds: ['meshy'],
+    originUrl: 'https://docs.meshy.ai/api/remote-mcp',
+    oauth: {
+      docsUrl: 'https://docs.meshy.ai/api/remote-mcp',
+      permissionKeys: [
+        'pluginOAuthMeshyPermissionModels',
+        'pluginOAuthMeshyPermissionCredits'
+      ],
+      setupKeys: [
+        'pluginOAuthSetupInstall',
+        'pluginOAuthSetupAuthorize',
+        'pluginOAuthMeshySetupSkill'
+      ],
+      noteKey: 'pluginOAuthMeshyNote'
+    },
+    supplyChain: { source: 'remote-mcp', permissions: ['network', 'secret'] },
+    mcpConfig: () => ({
+      servers: {
+        meshy: {
+          ...buildRemoteMcpServer('https://mcp.meshy.ai/mcp', { oauth: true }),
+          headers: { 'User-Agent': 'Kun' }
+        }
+      }
+    })
+  },
+  {
     id: 'context7',
     kind: 'mcp',
     categories: ['developer'],
@@ -468,6 +502,20 @@ export const RECOMMENDED_ITEMS: MarketplaceItem[] = [
     supplyChain: { source: 'skill', permissions: ['file', 'network'] },
     skillInstructions:
       'Use with the connected Tripo 3D MCP server to generate, refine, segment, rig, animate, and export 3D models. Follow live tool schemas, space out asynchronous task polling, respect Tripo Studio account credit boundaries, verify local uploads and downloads, and decode Meshopt GLB exports when Blender compatibility requires it.'
+  },
+  {
+    id: 'meshy-mcp',
+    kind: 'skill',
+    categories: ['design'],
+    titleKey: 'pluginSkillMeshyTitle',
+    descriptionKey: 'pluginSkillMeshyDesc',
+    group: 'recommended',
+    curatedPackageId: 'meshy-mcp',
+    version: '1.0.0',
+    originUrl: 'https://docs.meshy.ai/api/remote-mcp',
+    supplyChain: { source: 'skill', permissions: ['file', 'network'] },
+    skillInstructions:
+      'Use with the connected Meshy MCP server to generate or texture 3D models from text or images, track tasks, and download results. Follow live tool schemas and respect the user’s credit and download limits.'
   },
   {
     id: 'code-review',

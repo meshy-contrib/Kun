@@ -170,7 +170,8 @@ export const OAUTH_DOCS_ALLOWED_ORIGINS: readonly string[] = [
   'https://vercel.com',
   'https://developers.google.com',
   'https://supabase.com',
-  'https://studio.tripo3d.ai'
+  'https://studio.tripo3d.ai',
+  'https://docs.meshy.ai'
 ]
 
 /**
