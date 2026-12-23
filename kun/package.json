@@ -106,7 +106,7 @@
     "highlight.js": "^11.11.1",
     "ipaddr.js": "^2.4.0",
     "jimp": "^1.6.0",
-    "parse5": "7.3.0",
+    "parse5": "8.1.1",
     "pdfjs-dist": "5.4.394",
     "proxy-agent": "^8.0.2",
     "safe-regex2": "5.1.1",
